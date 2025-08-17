@@ -1,50 +1,141 @@
-# Welcome to your Expo app 👋
+# 📖 Journal App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A beautiful and intuitive journaling app built with React Native and Expo. Track your thoughts, moods, and memories with a clean and user-friendly interface.
 
-## Get started
+## ✨ Features
 
-1. Install dependencies
+### 📝 Journal Entries
+- Create, edit, and delete journal entries
+- Rich text support for detailed entries
+- Optional titles for better organization
+- Time and date tracking
 
-   ```bash
-   npm install
-   ```
+### 😊 Mood Tracking
+- Select from 5 different moods (Happy, Excited, Neutral, Sad, Anxious)
+- Visual mood indicators with emojis
+- Mood statistics and insights
+- Track emotional patterns over time
 
-2. Start the app
+### 🏷️ Tags & Organization
+- Add custom tags to categorize entries
+- Easy filtering and organization
+- Visual tag display
 
-   ```bash
-   npx expo start
-   ```
+### 📅 Calendar View
+- View entries by date
+- Visual indicators for days with entries
+- Easy navigation through your journal history
 
-In the output, you'll find options to open the app in a
+### 🎨 Beautiful Design
+- Clean and modern UI
+- Dark and light mode support
+- Warm, journal-inspired color scheme
+- Smooth animations and transitions
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🚀 Getting Started
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
+- Expo CLI
 
-## Get a fresh project
+### Installation
 
-When you're ready, run:
-
+1. Clone the repository:
 ```bash
-npm run reset-project
+git clone <repository-url>
+cd journal-app
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2. Install dependencies:
+```bash
+npm install
+```
 
-## Learn more
+3. Start the development server:
+```bash
+npm start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+4. Open the Expo Go app on your phone and scan the QR code, or run on an emulator.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 📱 App Structure
 
-## Join the community
+```
+app/
+├── (tabs)/
+│   ├── index.tsx          # Main journal entries list
+│   ├── calendar.tsx       # Calendar view
+│   └── mood.tsx           # Mood tracking and analytics
+├── entry/
+│   ├── new.tsx           # Create new entry
+│   └── [id].tsx          # View/edit entry details
+└── _layout.tsx           # Root layout
 
-Join our community of developers creating universal apps.
+components/
+├── JournalEntryCard.tsx  # Entry card component
+├── ThemedText.tsx        # Themed text component
+└── ThemedView.tsx        # Themed view component
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+services/
+└── JournalStorage.ts     # AsyncStorage service
+
+types/
+└── journal.ts            # TypeScript interfaces
+
+utils/
+├── journal.ts            # Utility functions
+└── sampleData.ts         # Sample data for testing
+```
+
+## 🛠️ Technologies Used
+
+- **React Native** - Mobile app framework
+- **Expo** - Development platform
+- **TypeScript** - Type-safe JavaScript
+- **AsyncStorage** - Local data persistence
+- **React Native Calendars** - Calendar component
+- **Expo Router** - File-based routing
+
+## 📊 Data Storage
+
+The app uses AsyncStorage for local data persistence. All journal entries are stored locally on the device, ensuring privacy and offline functionality.
+
+## 🎯 Key Features Implemented
+
+- ✅ Create and manage journal entries
+- ✅ Mood tracking with visual indicators
+- ✅ Tag-based organization
+- ✅ Calendar view with entry indicators
+- ✅ Edit and delete functionality
+- ✅ Dark/light mode support
+- ✅ Responsive design
+- ✅ Sample data for testing
+
+## 🔮 Future Enhancements
+
+- 🔍 Search functionality
+- 📊 Advanced mood analytics
+- 🔒 Entry encryption
+- ☁️ Cloud sync
+- 📸 Photo attachments
+- 🔔 Daily reminders
+- 📤 Export functionality
+
+## 🤝 Contributing
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 💙 Acknowledgments
+
+- Expo team for the excellent development platform
+- React Native community for the amazing ecosystem
+- Contributors and testers

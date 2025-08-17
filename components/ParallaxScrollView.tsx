@@ -10,6 +10,7 @@ import Animated, {
 import { ThemedView } from '@/components/ThemedView';
 import { useBottomTabOverflow } from '@/components/ui/TabBarBackground';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { safeScaleValue, safeTranslateValue } from '@/utils/animation';
 
 const HEADER_HEIGHT = 250;
 
@@ -28,20 +29,46 @@ export default function ParallaxScrollView({
   const scrollOffset = useScrollViewOffset(scrollRef);
   const bottom = useBottomTabOverflow();
   const headerAnimatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
+    try {
+      const translateYValue = interpolate(
+        scrollOffset.value,
+        [-HEADER_HEIGHT, 0, HEADER_HEIGHT],
+        [-HEADER_HEIGHT / 2, 0, HEADER_HEIGHT * 0.75],
         {
-          translateY: interpolate(
-            scrollOffset.value,
-            [-HEADER_HEIGHT, 0, HEADER_HEIGHT],
-            [-HEADER_HEIGHT / 2, 0, HEADER_HEIGHT * 0.75]
-          ),
-        },
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }
+      );
+      
+      const scaleValue = interpolate(
+        scrollOffset.value, 
+        [-HEADER_HEIGHT, 0, HEADER_HEIGHT], 
+        [2, 1, 1],
         {
-          scale: interpolate(scrollOffset.value, [-HEADER_HEIGHT, 0, HEADER_HEIGHT], [2, 1, 1]),
-        },
-      ],
-    };
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }
+      );
+
+      // Ensure values are numbers and finite
+      const safeTranslateY = safeTranslateValue(translateYValue);
+      const safeScale = safeScaleValue(scaleValue);
+
+      return {
+        transform: [
+          { translateY: safeTranslateY },
+          { scale: safeScale },
+        ],
+      };
+    } catch {
+      // Fallback in case of any errors
+      return {
+        transform: [
+          { translateY: 0 },
+          { scale: 1 },
+        ],
+      };
+    }
   });
 
   return (

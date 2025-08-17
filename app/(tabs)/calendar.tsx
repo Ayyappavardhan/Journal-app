@@ -1,0 +1,286 @@
+import { router, useFocusEffect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Calendar } from 'react-native-calendars';
+
+import { JournalEntryCard } from '@/components/JournalEntryCard';
+import { ThemedText } from '@/components/ThemedText';
+import { ThemedView } from '@/components/ThemedView';
+import { IconSymbol } from '@/components/ui/IconSymbol';
+import { Colors } from '@/constants/Colors';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { JournalStorage } from '@/services/JournalStorage';
+import { JournalEntry } from '@/types/journal';
+
+export default function CalendarScreen() {
+  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const [selectedEntries, setSelectedEntries] = useState<JournalEntry[]>([]);
+  const [markedDates, setMarkedDates] = useState<{[key: string]: any}>({});
+  
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+
+  const loadEntries = useCallback(async () => {
+    const allEntries = await JournalStorage.getAllEntries();
+    setEntries(allEntries);
+    
+    // Create marked dates for calendar
+    const marked: {[key: string]: any} = {};
+    const today = new Date().toISOString().split('T')[0];
+    
+    allEntries.forEach(entry => {
+      const dateKey = new Date(entry.date).toISOString().split('T')[0];
+      marked[dateKey] = {
+        marked: true,
+        dotColor: colors.tint,
+      };
+    });
+    
+    // Mark today's date with a circle
+    marked[today] = {
+      ...marked[today],
+      customStyles: {
+        container: {
+          backgroundColor: colors.tint,
+          borderRadius: 16,
+          elevation: 2,
+          shadowColor: colors.tint,
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.3,
+          shadowRadius: 2,
+        },
+        text: {
+          color: '#FFFFFF',
+          fontWeight: 'bold',
+        },
+      },
+    };
+    
+    setMarkedDates(marked);
+    
+    // Set today as default selected date
+    setSelectedDate(today);
+  }, [colors.tint]);
+
+  useEffect(() => {
+    loadEntries();
+  }, [loadEntries]);
+
+  // Create calendar theme - this will be recreated when colorScheme changes
+  const calendarTheme = {
+    backgroundColor: colors.background,
+    calendarBackground: colors.cardBackground,
+    textSectionTitleColor: colors.text,
+    selectedDayBackgroundColor: colors.tint,
+    selectedDayTextColor: '#ffffff',
+    todayTextColor: colors.tint,
+    dayTextColor: colors.text,
+    textDisabledColor: colors.icon,
+    dotColor: colors.tint,
+    selectedDotColor: '#ffffff',
+    arrowColor: colors.tint,
+    disabledArrowColor: colors.icon,
+    monthTextColor: colors.text,
+    indicatorColor: colors.tint,
+    textDayFontFamily: 'CourierPrime',
+    textMonthFontFamily: 'CourierPrime',
+    textDayHeaderFontFamily: 'CourierPrime',
+    textDayFontWeight: '300' as const,
+    textMonthFontWeight: 'bold' as const,
+    textDayHeaderFontWeight: '300' as const,
+    textDayFontSize: 16,
+    textMonthFontSize: 16,
+    textDayHeaderFontSize: 13
+  };
+
+  // Refresh entries when screen comes into focus (e.g., returning from new entry screen)
+  useFocusEffect(
+    useCallback(() => {
+      loadEntries();
+    }, [loadEntries])
+  );
+
+  useEffect(() => {
+    if (selectedDate) {
+      const entriesForDate = entries.filter(entry => {
+        const entryDate = new Date(entry.date).toISOString().split('T')[0];
+        return entryDate === selectedDate;
+      });
+      setSelectedEntries(entriesForDate);
+    }
+  }, [selectedDate, entries]);
+
+  const onDayPress = (day: any) => {
+    const newMarkedDates = { ...markedDates };
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Remove previous selection
+    Object.keys(newMarkedDates).forEach(key => {
+      if (newMarkedDates[key].selected) {
+        delete newMarkedDates[key].selected;
+        delete newMarkedDates[key].selectedColor;
+      }
+    });
+    
+    // Add new selection
+    newMarkedDates[day.dateString] = {
+      ...newMarkedDates[day.dateString],
+      selected: true,
+      selectedColor: colors.tint,
+    };
+    
+    // Ensure today's circle is preserved
+    if (newMarkedDates[today] && !newMarkedDates[today].customStyles) {
+      newMarkedDates[today] = {
+        ...newMarkedDates[today],
+        customStyles: {
+          container: {
+            backgroundColor: colors.tint,
+            borderRadius: 16,
+            elevation: 2,
+            shadowColor: colors.tint,
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.3,
+            shadowRadius: 2,
+          },
+          text: {
+            color: '#FFFFFF',
+            fontWeight: 'bold',
+          },
+        },
+      };
+    }
+    
+    setMarkedDates(newMarkedDates);
+    setSelectedDate(day.dateString);
+  };
+
+  const handleEntryPress = (entry: JournalEntry) => {
+    router.push(`/entry/${entry.id}`);
+  };
+
+  return (
+    <ThemedView style={styles.container}>
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+      
+      <View style={styles.header}>
+        <ThemedText style={styles.title}>Calendar</ThemedText>
+        <ThemedText style={styles.subtitle}>Track your journaling journey</ThemedText>
+      </View>
+
+      <Calendar
+        key={colorScheme} // Force re-render when theme changes
+        onDayPress={onDayPress}
+        markedDates={markedDates}
+        markingType={'custom'}
+        theme={calendarTheme}
+        style={[styles.calendar, { backgroundColor: colors.cardBackground }]}
+      />
+
+      <ScrollView style={styles.entriesSection} showsVerticalScrollIndicator={false}>
+        {selectedDate && (
+          <View style={styles.selectedDateContainer}>
+            <ThemedText style={styles.selectedDateText}>
+              {new Date(selectedDate).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })}
+            </ThemedText>
+          </View>
+        )}
+        
+        {selectedEntries.length > 0 ? (
+          <>
+            {selectedEntries.map((entry) => (
+              <JournalEntryCard
+                key={entry.id}
+                entry={entry}
+                onPress={() => handleEntryPress(entry)}
+              />
+            ))}
+          </>
+        ) : (
+          <View style={styles.noEntriesContainer}>
+            <IconSymbol name="book.closed" size={48} color={colors.icon} />
+            <ThemedText style={styles.noEntriesText}>No entries for this day</ThemedText>
+            <ThemedText style={styles.noEntriesSubtext}>
+              {selectedDate === new Date().toISOString().split('T')[0] 
+                ? "Why not write your first entry for today?"
+                : "Select a day with a dot to see your entries, or write a new entry."}
+            </ThemedText>
+          </View>
+        )}
+      </ScrollView>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    lineHeight: 36,
+    fontFamily: 'CourierPrime',
+  },
+  subtitle: {
+    fontSize: 16,
+    opacity: 0.7,
+    marginTop: 4,
+    lineHeight: 22,
+    fontFamily: 'CourierPrime',
+  },
+  calendar: {
+    marginHorizontal: 16,
+    borderRadius: 12,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  entriesSection: {
+    flex: 1,
+    marginTop: 20,
+  },
+  selectedDateContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
+  },
+  selectedDateText: {
+    fontSize: 18,
+    fontWeight: '600',
+    textAlign: 'center',
+    fontFamily: 'CourierPrime',
+  },
+  noEntriesContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+    paddingVertical: 40,
+  },
+  noEntriesText: {
+    fontSize: 18,
+    fontWeight: '500',
+    marginBottom: 8,
+    fontFamily: 'CourierPrime',
+  },
+  noEntriesSubtext: {
+    fontSize: 14,
+    opacity: 0.7,
+    textAlign: 'center',
+    fontFamily: 'CourierPrime',
+  },
+});

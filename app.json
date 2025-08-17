@@ -1,22 +1,43 @@
 {
   "expo": {
-    "name": "Journal-app",
-    "slug": "Journal-app",
+    "name": "Journal App",
+    "slug": "journal-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "journalapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vardhan143.journalapp",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Allow Journal App to access the microphone to record voice memos for journal entries.",
+        "NSSpeechRecognitionUsageDescription": "Allow Journal App to use speech recognition to convert your voice to text for journal entries.",
+        "NSPhotoLibraryUsageDescription": "Allow Journal App to access your photo library to attach images to journal entries.",
+        "NSCameraUsageDescription": "Allow Journal App to access the camera to take photos for journal entries."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "package": "com.vardhan143.journalapp",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -32,6 +53,22 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Journal App to access your photo library to attach images to journal entries.",
+          "cameraPermission": "Allow Journal App to access the camera to take photos for journal entries."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Journal App to use the microphone to record voice memos for journal entries.",
+          "speechRecognitionPermission": "Allow Journal App to use speech recognition to convert your voice to text for journal entries.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
       ]
     ],
