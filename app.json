@@ -4,12 +4,12 @@
     "slug": "journal-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo.png",
     "scheme": "journalapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
+      "image": "./assets/images/logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -18,7 +18,7 @@
       "bundleIdentifier": "com.vardhan143.journalapp",
       "buildNumber": "1",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Allow Journal App to access the microphone to record voice memos for journal entries.",
+        "NSMicrophoneUsageDescription": "Allow Journal App to use the microphone to record voice memos for journal entries.",
         "NSSpeechRecognitionUsageDescription": "Allow Journal App to use speech recognition to convert your voice to text for journal entries.",
         "NSPhotoLibraryUsageDescription": "Allow Journal App to access your photo library to attach images to journal entries.",
         "NSCameraUsageDescription": "Allow Journal App to access the camera to take photos for journal entries."
@@ -26,30 +26,29 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.vardhan143.journalapp",
-      "versionCode": 1,
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.INTERNET",
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/logo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/logo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
@@ -68,12 +67,20 @@
         {
           "microphonePermission": "Allow Journal App to use the microphone to record voice memos for journal entries.",
           "speechRecognitionPermission": "Allow Journal App to use speech recognition to convert your voice to text for journal entries.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5740052b-4ae9-4951-b726-cc3c65c90b6c"
+      }
     }
   }
 }
