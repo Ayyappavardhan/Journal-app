@@ -3,36 +3,36 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
  */
 
-const tintColorLight = '#8B5A3C';
-const tintColorDark = '#E6B887';
+const tintColorLight = '#000000';
+const tintColorDark = '#FFFFFF';
 
 export const Colors = {
   light: {
-    text: '#2C1810',
-    background: '#FDFAF7',
+    text: '#000000',
+    background: '#FFFFFF',
     cardBackground: '#FFFFFF',
     tint: tintColorLight,
-    icon: '#8B7355',
-    tabIconDefault: '#8B7355',
+    icon: '#000000',
+    tabIconDefault: '#666666',
     tabIconSelected: tintColorLight,
-    accent: '#D4A574',
-    border: '#E8DDD4',
-    placeholder: '#A0A0A0',
-    subtle: '#F8F4F0',
-    muted: '#8B8B8B',
+    accent: '#333333',
+    border: '#E0E0E0',
+    placeholder: '#999999',
+    subtle: '#F8F8F8',
+    muted: '#666666',
   },
   dark: {
-    text: '#F5F1E8',
-    background: '#1A1611',
-    cardBackground: '#2C2419',
+    text: '#FFFFFF',
+    background: '#000000',
+    cardBackground: '#1A1A1A',
     tint: tintColorDark,
-    icon: '#A0956B',
-    tabIconDefault: '#A0956B',
+    icon: '#FFFFFF',
+    tabIconDefault: '#999999',
     tabIconSelected: tintColorDark,
-    accent: '#8B5A3C',
-    border: '#3D3326',
-    placeholder: '#6B6B6B',
-    subtle: '#252017',
-    muted: '#6B6B6B',
+    accent: '#CCCCCC',
+    border: '#333333',
+    placeholder: '#666666',
+    subtle: '#0A0A0A',
+    muted: '#999999',
   },
 };

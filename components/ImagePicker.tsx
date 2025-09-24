@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
     Alert,
     Dimensions,
@@ -14,6 +14,7 @@ import {
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { ImageAttachment } from '@/types/journal';
+import { hapticImpactLight, hapticSelection, hapticWarning } from '@/utils/haptics';
 import { ThemedText } from './ThemedText';
 import { ThemedView } from './ThemedView';
 import { IconSymbol } from './ui/IconSymbol';
@@ -74,6 +75,7 @@ export function ImagePickerComponent({
         }));
 
         onImagesChange([...images, ...newImages]);
+        void hapticImpactLight();
       }
     } catch (error) {
       console.error('Error picking image:', error);
@@ -115,6 +117,7 @@ export function ImagePickerComponent({
         };
 
         onImagesChange([...images, newImage]);
+        void hapticImpactLight();
       }
     } catch (error) {
       console.error('Error taking photo:', error);
@@ -123,6 +126,7 @@ export function ImagePickerComponent({
   };
 
   const removeImage = (imageId: string) => {
+    void hapticWarning();
     Alert.alert(
       'Remove Image',
       'Are you sure you want to remove this image?',
@@ -141,6 +145,7 @@ export function ImagePickerComponent({
 
   const showImageOptions = () => {
     if (images.length >= maxImages) {
+      void hapticWarning();
       Alert.alert('Maximum Images', `You can attach up to ${maxImages} images per entry.`);
       return;
     }
@@ -150,8 +155,8 @@ export function ImagePickerComponent({
       'Choose how you want to add an image to your journal entry.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Take Photo', onPress: takePhoto },
-        { text: 'Choose from Library', onPress: pickImage },
+        { text: 'Take Photo', onPress: () => { void hapticSelection(); void takePhoto(); } },
+        { text: 'Choose from Library', onPress: () => { void hapticSelection(); void pickImage(); } },
       ]
     );
   };
@@ -279,7 +284,7 @@ const styles = StyleSheet.create({
   thumbnailImage: {
     width: imageSize,
     height: imageSize,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#F0F0F0',
   },
   removeButton: {
     position: 'absolute',
@@ -290,7 +295,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,

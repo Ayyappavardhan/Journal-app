@@ -5,31 +5,31 @@ export const MOOD_OPTIONS: MoodOption[] = [
     value: 'happy',
     label: 'Happy',
     emoji: '😊',
-    color: '#FFD93D'
+    color: '#FFFFFF'
   },
   {
     value: 'excited',
     label: 'Excited',
     emoji: '🤩',
-    color: '#FF6B6B'
+    color: '#E0E0E0'
   },
   {
     value: 'neutral',
     label: 'Neutral',
     emoji: '😐',
-    color: '#95A5A6'
+    color: '#999999'
   },
   {
     value: 'sad',
     label: 'Sad',
     emoji: '😢',
-    color: '#74B9FF'
+    color: '#666666'
   },
   {
     value: 'anxious',
     label: 'Anxious',
     emoji: '😰',
-    color: '#A29BFE'
+    color: '#333333'
   }
 ];
 

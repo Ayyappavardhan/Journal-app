@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { DevMenu } from '@/components/DevMenu';
@@ -13,6 +13,8 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { JournalStorage } from '@/services/JournalStorage';
 import { JournalEntry } from '@/types/journal';
+import { hapticImpactLight, hapticSelection } from '@/utils/haptics';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function JournalScreen() {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -85,10 +87,12 @@ export default function JournalScreen() {
   );
 
   const handleAddEntry = () => {
+    void hapticImpactLight();
     router.push('/entry/new');
   };
 
   const handleViewCalendar = () => {
+    void hapticSelection();
     router.push('/calendar');
   };
 
@@ -177,15 +181,19 @@ export default function JournalScreen() {
         style={[
           styles.fab, 
           { 
-            backgroundColor: colors.tint,
-            shadowColor: colors.tint,
+            backgroundColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
+            shadowColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
           }
         ]}
         activeOpacity={0.7}
         accessibilityLabel="Add new journal entry"
         accessibilityHint="Creates a new journal entry for today"
       >
-        <IconSymbol name="plus" size={26} color="#FFF" />
+        <Ionicons 
+          name="add" 
+          size={28} 
+          color={colorScheme === 'dark' ? '#000000' : '#FFFFFF'} 
+        />
       </TouchableOpacity>
 
       {/* Dev Menu - only visible in development */}
@@ -326,12 +334,12 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#007AFF',
+    backgroundColor: '#000000',
     justifyContent: 'center',
     alignItems: 'center',
     bottom: 90, // Above tab bar
     right: 20,
-    shadowColor: '#000',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,

@@ -3,16 +3,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { ImagePickerComponent } from '@/components/ImagePicker';
@@ -24,6 +24,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { JournalStorage } from '@/services/JournalStorage';
 import { AudioRecording, ImageAttachment, JournalEntry } from '@/types/journal';
+import { hapticImpactLight, hapticSelection, hapticSuccess, hapticWarning } from '@/utils/haptics';
 import { MOOD_OPTIONS, formatDate, formatTime } from '@/utils/journal';
 
 export default function EntryDetailScreen() {
@@ -83,6 +84,7 @@ export default function EntryDetailScreen() {
       audioPlayer.replace(uri);
       audioPlayer.play();
       setIsPlaying(true);
+      void hapticSelection();
 
     } catch (error) {
       console.error('Error playing audio:', error);
@@ -91,6 +93,7 @@ export default function EntryDetailScreen() {
   };
 
   const handleSave = async () => {
+    void hapticImpactLight();
     if (!entry || (!content.trim() && !audioRecording)) {
       Alert.alert('Error', 'Please write something or add a voice recording to your journal entry');
       return;
@@ -118,15 +121,18 @@ export default function EntryDetailScreen() {
       setEditing(false);
       
       Alert.alert('Success', 'Your journal entry has been updated!');
+      void hapticSuccess();
     } catch (error) {
       console.error('Error updating entry:', error);
       Alert.alert('Error', 'Failed to update your journal entry');
+      void hapticWarning();
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = () => {
+    void hapticWarning();
     Alert.alert(
       'Delete Entry',
       'Are you sure you want to delete this journal entry? This action cannot be undone.',
@@ -213,7 +219,10 @@ export default function EntryDetailScreen() {
                   style={[styles.saveButton, { backgroundColor: colors.tint }]}
                   disabled={saving}
                 >
-                  <ThemedText style={styles.saveButtonText}>
+                  <ThemedText style={[
+                    styles.saveButtonText,
+                    { color: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }
+                  ]}>
                     {saving ? 'Saving...' : 'Save'}
                   </ThemedText>
                 </TouchableOpacity>
@@ -381,7 +390,7 @@ export default function EntryDetailScreen() {
                 <IconSymbol 
                   name={isPlaying ? "pause.fill" : "play.fill"} 
                   size={20} 
-                  color="#FFF" 
+                  color={colorScheme === 'dark' ? '#000000' : '#FFFFFF'} 
                 />
               </TouchableOpacity>
               
@@ -490,7 +499,6 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   saveButtonText: {
-    color: '#FFF',
     fontSize: 14,
     fontWeight: '600',
   },

@@ -3,8 +3,9 @@ import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { OnboardingStorage } from '@/services/OnboardingStorage';
+import { hapticSelection, hapticSuccess } from '@/utils/haptics';
 import { router } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
     Animated,
     Image,
@@ -33,7 +34,7 @@ const onboardingScreens: OnboardingScreenData[] = [
     subtitle: 'Your Daily Digital Companion',
     description: 'Welcome to your personal space for thoughts, memories, and reflections. Start your journey of self-discovery today.',
     icon: '📖',
-    color: '#8B5A3C',
+    color: '#000000',
   },
   {
     id: 2,
@@ -41,7 +42,7 @@ const onboardingScreens: OnboardingScreenData[] = [
     subtitle: 'Transform Your Mind & Life',
     description: 'Reduce stress, improve mental clarity, track personal growth, and create lasting memories. Just 5 minutes a day can make a difference.',
     icon: '🌱',
-    color: '#D4A574',
+    color: '#333333',
   },
   {
     id: 3,
@@ -49,7 +50,7 @@ const onboardingScreens: OnboardingScreenData[] = [
     subtitle: 'Powerful Features for You',
     description: 'Write, record voice memos, track moods, add tags, and review your journey with beautiful calendar views. Everything synced securely.',
     icon: '✨',
-    color: '#E6B887',
+    color: '#666666',
   },
   {
     id: 4,
@@ -57,7 +58,7 @@ const onboardingScreens: OnboardingScreenData[] = [
     subtitle: 'Your Journey Begins Now',
     description: 'Take the first step towards mindful living. Create your first entry and discover the power of daily reflection.',
     icon: '🚀',
-    color: '#8B5A3C',
+    color: '#000000',
   },
 ];
 
@@ -103,6 +104,7 @@ export default function OnboardingScreen() {
   };
 
   const handleNext = () => {
+    void hapticSelection();
     if (currentIndex < onboardingScreens.length - 1) {
       animateToNext();
     } else {
@@ -111,6 +113,7 @@ export default function OnboardingScreen() {
   };
 
   const handleSkip = () => {
+    void hapticSelection();
     setCurrentIndex(onboardingScreens.length - 1);
   };
 
@@ -119,6 +122,7 @@ export default function OnboardingScreen() {
     try {
       await OnboardingStorage.markOnboardingCompleted();
       router.replace('/(tabs)');
+      void hapticSuccess();
     } catch (error) {
       console.error('Error completing onboarding:', error);
       router.replace('/(tabs)');
@@ -169,7 +173,7 @@ export default function OnboardingScreen() {
         {/* Header */}
         <View style={styles.header}>
           {currentIndex > 0 ? (
-            <TouchableOpacity onPress={handleBack} style={styles.headerButton}>
+            <TouchableOpacity onPress={() => { void hapticSelection(); handleBack(); }} style={styles.headerButton}>
               <ThemedText style={[styles.headerButtonText, { color: colors.text }]}>
                 Back
               </ThemedText>
@@ -273,7 +277,10 @@ export default function OnboardingScreen() {
             style={[styles.nextButton, { backgroundColor: colors.tint }]}
             disabled={isLoading}
           >
-            <ThemedText style={styles.nextButtonText}>
+            <ThemedText style={[
+              styles.nextButtonText,
+              { color: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }
+            ]}>
               {isLoading ? 'Loading...' : isLastScreen ? 'Get Started' : 'Next'}
             </ThemedText>
           </TouchableOpacity>
@@ -425,7 +432,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nextButtonText: {
-    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '600',
     fontFamily: 'CourierPrime',

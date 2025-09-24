@@ -1,7 +1,7 @@
 import Voice, { SpeechErrorEvent, SpeechResultsEvent } from '@react-native-voice/voice';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -30,7 +30,8 @@ const RippleEffect = ({ isRecording, size = 160 }: { isRecording: boolean; size?
   const ripple3 = useRef(new Animated.Value(0)).current;
   
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const theme = (colorScheme ?? 'light') as 'light' | 'dark';
+  const colors = Colors[theme];
 
   useEffect(() => {
     if (isRecording) {
@@ -110,14 +111,15 @@ const RippleEffect = ({ isRecording, size = 160 }: { isRecording: boolean; size?
 export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecordingScreenProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [transcribedText, setTranscribedText] = useState('');
   
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const theme = (colorScheme ?? 'light') as 'light' | 'dark';
+  const colors = Colors[theme];
   
-  const durationInterval = useRef<NodeJS.Timeout | null>(null);
+  const durationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     // Initialize Voice callbacks
@@ -193,7 +195,7 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
 
       // Start duration timer
       durationInterval.current = setInterval(() => {
-        setDuration(prev => prev + 1);
+        setDuration((prev: number) => prev + 1);
       }, 1000);
 
       // Start voice recognition
@@ -232,7 +234,7 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
       
       // Resume duration timer
       durationInterval.current = setInterval(() => {
-        setDuration(prev => prev + 1);
+        setDuration((prev: number) => prev + 1);
       }, 1000);
     } catch (error) {
       console.error('Failed to resume recording', error);
@@ -271,7 +273,9 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    const mm = (mins < 10 ? '0' : '') + mins.toString();
+    const ss = (secs < 10 ? '0' : '') + secs.toString();
+    return `${mm}:${ss}`;
   };
 
   const handleCancel = () => {
@@ -309,7 +313,7 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
             <IconSymbol 
               name="mic.fill" 
               size={64} 
-              color="#FFF" 
+              color="#FFFFFF" 
             />
           </View>
         </View>
@@ -345,7 +349,7 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
                 <IconSymbol 
                   name={isPaused ? "play.fill" : "pause.fill"} 
                   size={24} 
-                  color="#FFF" 
+                  color="#FFFFFF" 
                 />
               </TouchableOpacity>
             </>
@@ -367,7 +371,7 @@ export default function VoiceRecordingScreen({ onRecordingComplete }: VoiceRecor
         {isRecording ? (
           <TouchableOpacity
             onPress={stopRecording}
-            style={[styles.stopRecordingButton, { backgroundColor: '#FF6B6B' }]}
+            style={[styles.stopRecordingButton, { backgroundColor: colors.accent }]}
           >
             <ThemedText style={styles.stopRecordingButtonText}>Stop recording</ThemedText>
           </TouchableOpacity>
@@ -434,7 +438,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -482,7 +486,7 @@ const styles = StyleSheet.create({
   stopRecordingButtonText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#FFF',
+    color: '#FFFFFF',
   },
   transcriptionContainer: {
     width: '100%',

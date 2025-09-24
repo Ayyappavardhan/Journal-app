@@ -1,10 +1,11 @@
 import { useAudioPlayer } from 'expo-audio';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { JournalEntry } from '@/types/journal';
+import { hapticSelection } from '@/utils/haptics';
 import { formatDate, formatTime, getMoodOption } from '@/utils/journal';
 import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol';
@@ -34,6 +35,7 @@ export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
         audioPlayer.play();
         setIsPlaying(true);
       }
+      void hapticSelection();
     } catch (error) {
       console.error('Error playing audio:', error);
       setIsPlaying(false);
@@ -47,7 +49,7 @@ export function JournalEntryCard({ entry, onPress }: JournalEntryCardProps) {
   };
 
   return (
-    <TouchableOpacity onPress={onPress} style={[styles.container, { backgroundColor: colors.cardBackground, borderColor: colors.border + '40' }]}>
+    <TouchableOpacity onPress={() => { void hapticSelection(); onPress(); }} style={[styles.container, { backgroundColor: colors.cardBackground, borderColor: colors.border + '40' }]}>
       <View style={styles.header}>
         <View style={[styles.moodContainer, { backgroundColor: colors.tint + '15' }]}>
           <Text style={styles.moodEmoji}>{moodOption.emoji}</Text>
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
     marginVertical: 10,
     borderWidth: 0.5,
-    shadowColor: '#000',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -220,7 +222,7 @@ const styles = StyleSheet.create({
   cardImage: {
     width: '100%',
     aspectRatio: 1,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#F0F0F0',
   },
   imageOverlay: {
     position: 'absolute',

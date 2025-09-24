@@ -1,5 +1,6 @@
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { hapticSelection } from '@/utils/haptics';
 import React from 'react';
 import {
     StyleSheet,
@@ -23,7 +24,7 @@ export default function VoiceRecorder({ onCancel }: VoiceRecorderProps) {
     <ThemedView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={onCancel} style={styles.headerButton}>
+        <TouchableOpacity onPress={() => { void hapticSelection(); onCancel(); }} style={styles.headerButton}>
           <IconSymbol name="xmark" size={24} color={colors.text} />
         </TouchableOpacity>
         <ThemedText style={styles.headerTitle}>Voice Recorder</ThemedText>

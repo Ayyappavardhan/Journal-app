@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 
 import { JournalEntryCard } from '@/components/JournalEntryCard';
@@ -12,12 +12,17 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { JournalStorage } from '@/services/JournalStorage';
 import { JournalEntry } from '@/types/journal';
+import { hapticSelection } from '@/utils/haptics';
+import { getMoodOption } from '@/utils/journal';
 
 export default function CalendarScreen() {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedEntries, setSelectedEntries] = useState<JournalEntry[]>([]);
   const [markedDates, setMarkedDates] = useState<{[key: string]: any}>({});
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchResults, setSearchResults] = useState<JournalEntry[]>([]);
+  const [isSearchActive, setIsSearchActive] = useState<boolean>(false);
   
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
@@ -43,16 +48,16 @@ export default function CalendarScreen() {
       ...marked[today],
       customStyles: {
         container: {
-          backgroundColor: colors.tint,
+          backgroundColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
           borderRadius: 16,
           elevation: 2,
-          shadowColor: colors.tint,
+          shadowColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
           shadowOffset: { width: 0, height: 1 },
           shadowOpacity: 0.3,
           shadowRadius: 2,
         },
         text: {
-          color: '#FFFFFF',
+          color: colorScheme === 'dark' ? '#000000' : '#FFFFFF',
           fontWeight: 'bold',
         },
       },
@@ -62,7 +67,7 @@ export default function CalendarScreen() {
     
     // Set today as default selected date
     setSelectedDate(today);
-  }, [colors.tint]);
+  }, [colors.tint, colorScheme]);
 
   useEffect(() => {
     loadEntries();
@@ -113,6 +118,7 @@ export default function CalendarScreen() {
   }, [selectedDate, entries]);
 
   const onDayPress = (day: any) => {
+    void hapticSelection();
     const newMarkedDates = { ...markedDates };
     const today = new Date().toISOString().split('T')[0];
     
@@ -137,16 +143,16 @@ export default function CalendarScreen() {
         ...newMarkedDates[today],
         customStyles: {
           container: {
-            backgroundColor: colors.tint,
+            backgroundColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
             borderRadius: 16,
             elevation: 2,
-            shadowColor: colors.tint,
+            shadowColor: colorScheme === 'dark' ? '#FFFFFF' : colors.tint,
             shadowOffset: { width: 0, height: 1 },
             shadowOpacity: 0.3,
             shadowRadius: 2,
           },
           text: {
-            color: '#FFFFFF',
+            color: colorScheme === 'dark' ? '#000000' : '#FFFFFF',
             fontWeight: 'bold',
           },
         },
@@ -161,6 +167,59 @@ export default function CalendarScreen() {
     router.push(`/entry/${entry.id}`);
   };
 
+  // Search functionality
+  const searchEntries = useCallback((query: string) => {
+    if (!query.trim()) {
+      setSearchResults([]);
+      setIsSearchActive(false);
+      return;
+    }
+
+    setIsSearchActive(true);
+    const lowercaseQuery = query.toLowerCase();
+    
+    const results = entries.filter(entry => {
+      // Search in title
+      if (entry.title.toLowerCase().includes(lowercaseQuery)) {
+        return true;
+      }
+      
+      // Search in content
+      if (entry.content.toLowerCase().includes(lowercaseQuery)) {
+        return true;
+      }
+      
+      // Search in tags
+      if (entry.tags.some(tag => tag.toLowerCase().includes(lowercaseQuery))) {
+        return true;
+      }
+      
+      // Search in mood emoji and label
+      const moodOption = getMoodOption(entry.mood);
+      if (moodOption.emoji.includes(query) || 
+          moodOption.label.toLowerCase().includes(lowercaseQuery) ||
+          moodOption.value.toLowerCase().includes(lowercaseQuery)) {
+        return true;
+      }
+      
+      return false;
+    });
+    
+    // Sort results by date (most recent first)
+    const sortedResults = results.sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    
+    setSearchResults(sortedResults);
+  }, [entries]);
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    setSearchResults([]);
+    setIsSearchActive(false);
+  };
+
+
   return (
     <ThemedView style={styles.container}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
@@ -168,51 +227,95 @@ export default function CalendarScreen() {
       <View style={styles.header}>
         <ThemedText style={styles.title}>Calendar</ThemedText>
         <ThemedText style={styles.subtitle}>Track your journaling journey</ThemedText>
+        
+        {/* Search Bar */}
+        <View style={[styles.searchContainer, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <IconSymbol name="magnifyingglass" size={20} color={colors.icon} style={styles.searchIcon} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.text }]}
+            placeholder="Search journals, tags, moods..."
+            placeholderTextColor={colors.icon}
+            value={searchQuery}
+            onChangeText={(text) => {
+              setSearchQuery(text);
+              searchEntries(text);
+            }}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+              <IconSymbol name="xmark.circle.fill" size={20} color={colors.icon} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
-      <Calendar
-        key={colorScheme} // Force re-render when theme changes
-        onDayPress={onDayPress}
-        markedDates={markedDates}
-        markingType={'custom'}
-        theme={calendarTheme}
-        style={[styles.calendar, { backgroundColor: colors.cardBackground }]}
-      />
+      {!isSearchActive && (
+        <Calendar
+          key={colorScheme} // Force re-render when theme changes
+          onDayPress={onDayPress}
+          markedDates={markedDates}
+          markingType={'custom'}
+          theme={calendarTheme}
+          style={[styles.calendar, { backgroundColor: colors.cardBackground }]}
+        />
+      )}
 
       <ScrollView style={styles.entriesSection} showsVerticalScrollIndicator={false}>
-        {selectedDate && (
-          <View style={styles.selectedDateContainer}>
-            <ThemedText style={styles.selectedDateText}>
-              {new Date(selectedDate).toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-              })}
-            </ThemedText>
-          </View>
-        )}
-        
-        {selectedEntries.length > 0 ? (
+        {isSearchActive ? (
+          // Search Results
           <>
-            {selectedEntries.map((entry) => (
-              <JournalEntryCard
-                key={entry.id}
-                entry={entry}
-                onPress={() => handleEntryPress(entry)}
-              />
-            ))}
+            {searchResults.length > 0 ? (
+              <>
+                <View style={styles.searchHeader}>
+                  <ThemedText style={styles.searchResultsText}>
+                    Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} for "{searchQuery}"
+                  </ThemedText>
+                </View>
+                {searchResults.map((entry) => (
+                  <JournalEntryCard
+                    key={entry.id}
+                    entry={entry}
+                    onPress={() => handleEntryPress(entry)}
+                  />
+                ))}
+              </>
+            ) : (
+              <View style={styles.noEntriesContainer}>
+                <IconSymbol name="magnifyingglass" size={48} color={colors.icon} />
+                <ThemedText style={styles.noEntriesText}>No results found</ThemedText>
+                <ThemedText style={styles.noEntriesSubtext}>
+                  Try searching for different keywords, tags, or moods
+                </ThemedText>
+              </View>
+            )}
           </>
         ) : (
-          <View style={styles.noEntriesContainer}>
-            <IconSymbol name="book.closed" size={48} color={colors.icon} />
-            <ThemedText style={styles.noEntriesText}>No entries for this day</ThemedText>
-            <ThemedText style={styles.noEntriesSubtext}>
-              {selectedDate === new Date().toISOString().split('T')[0] 
-                ? "Why not write your first entry for today?"
-                : "Select a day with a dot to see your entries, or write a new entry."}
-            </ThemedText>
-          </View>
+          // Calendar Day Entries
+          <>
+            {selectedEntries.length > 0 ? (
+              <>
+                {selectedEntries.map((entry) => (
+                  <JournalEntryCard
+                    key={entry.id}
+                    entry={entry}
+                    onPress={() => handleEntryPress(entry)}
+                  />
+                ))}
+              </>
+            ) : (
+              <View style={styles.noEntriesContainer}>
+                <IconSymbol name="book.closed" size={48} color={colors.icon} />
+                <ThemedText style={styles.noEntriesText}>No entries for this day</ThemedText>
+                <ThemedText style={styles.noEntriesSubtext}>
+                  {selectedDate === new Date().toISOString().split('T')[0] 
+                    ? "Why not write your first entry for today?"
+                    : "Select a day with a dot to see your entries."}
+                </ThemedText>
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
     </ThemedView>
@@ -227,6 +330,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 60,
     paddingBottom: 20,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  searchIcon: {
+    marginRight: 12,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: 'CourierPrime',
+  },
+  clearButton: {
+    marginLeft: 8,
+  },
+  searchHeader: {
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  searchResultsText: {
+    fontSize: 16,
+    fontWeight: '500',
+    opacity: 0.8,
+    fontFamily: 'CourierPrime',
   },
   title: {
     fontSize: 28,
@@ -253,16 +388,7 @@ const styles = StyleSheet.create({
   entriesSection: {
     flex: 1,
     marginTop: 20,
-  },
-  selectedDateContainer: {
     paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  selectedDateText: {
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
-    fontFamily: 'CourierPrime',
   },
   noEntriesContainer: {
     flex: 1,

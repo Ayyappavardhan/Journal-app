@@ -2,16 +2,16 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 import { ImagePickerComponent } from '@/components/ImagePicker';
@@ -23,6 +23,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { JournalStorage } from '@/services/JournalStorage';
 import { ImageAttachment, JournalEntry } from '@/types/journal';
+import { hapticImpactLight, hapticSelection, hapticSuccess, hapticWarning } from '@/utils/haptics';
 import { MOOD_OPTIONS } from '@/utils/journal';
 
 export default function NewEntryScreen() {
@@ -38,6 +39,7 @@ export default function NewEntryScreen() {
   const colors = Colors[colorScheme ?? 'light'];
 
   const handleSave = async () => {
+    void hapticImpactLight();
     if (!content.trim()) {
       Alert.alert('Error', 'Please write something for your journal entry');
       return;
@@ -78,15 +80,18 @@ export default function NewEntryScreen() {
           }
         ]
       );
+      void hapticSuccess();
     } catch (error) {
       console.error('Error saving entry:', error);
       Alert.alert('Error', 'Failed to save your journal entry');
+      void hapticWarning();
     } finally {
       setSaving(false);
     }
   };
 
   const handleVoiceRecorderOpen = () => {
+    void hapticSelection();
     setShowVoiceRecorder(true);
   };
 
@@ -104,6 +109,7 @@ export default function NewEntryScreen() {
   };
 
   const handleCancel = () => {
+    void hapticSelection();
     if (title.trim() || content.trim() || tags.trim() || images.length > 0) {
       Alert.alert(
         'Discard Changes',
@@ -141,7 +147,10 @@ export default function NewEntryScreen() {
             style={[styles.saveButton, { backgroundColor: colors.tint }]}
             disabled={saving}
           >
-            <ThemedText style={styles.saveButtonText}>
+            <ThemedText style={[
+              styles.saveButtonText,
+              { color: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }
+            ]}>
               {saving ? 'Saving...' : 'Save'}
             </ThemedText>
           </TouchableOpacity>
@@ -184,7 +193,7 @@ export default function NewEntryScreen() {
               {MOOD_OPTIONS.map((mood) => (
                 <TouchableOpacity
                   key={mood.value}
-                  onPress={() => setSelectedMood(mood.value)}
+                  onPress={() => { void hapticSelection(); setSelectedMood(mood.value); }}
                   style={[
                     styles.moodOption,
                     {
@@ -234,8 +243,11 @@ export default function NewEntryScreen() {
               onPress={handleVoiceRecorderOpen}
               style={[styles.voiceButton, { backgroundColor: colors.tint }]}
             >
-              <IconSymbol name="mic.fill" size={20} color="#FFF" />
-              <ThemedText style={styles.voiceButtonText}>
+              <IconSymbol name="mic.fill" size={20} color={colorScheme === 'dark' ? '#000000' : '#FFFFFF'} />
+              <ThemedText style={[
+                styles.voiceButtonText,
+                { color: colorScheme === 'dark' ? '#000000' : '#FFFFFF' }
+              ]}>
                 Record voice memo
               </ThemedText>
             </TouchableOpacity>
@@ -316,7 +328,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   saveButtonText: {
-    color: '#FFF',
     fontSize: 16,
     fontWeight: '600',
     fontFamily: 'CourierPrime',
@@ -407,7 +418,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   voiceButtonText: {
-    color: '#FFF',
     fontSize: 16,
     fontWeight: '600',
     fontFamily: 'CourierPrime',

@@ -70,6 +70,7 @@ export default function MoodScreen() {
     return commonMood;
   };
 
+
   return (
     <ThemedView style={styles.container}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />

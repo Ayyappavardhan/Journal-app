@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 interface RecordingWaveProps {
@@ -89,7 +89,7 @@ export default function RecordingWave({ isRecording, amplitude = 0.5 }: Recordin
             style={[
               styles.wavebar,
               {
-                backgroundColor: isRecording ? '#FF6B6B' : colors.tint,
+                backgroundColor: isRecording ? colors.accent : colors.tint,
                 height: animatedValue.interpolate({
                   inputRange: [0, 1],
                   outputRange: [4, 40],
